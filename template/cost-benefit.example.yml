@@ -1,0 +1,41 @@
+{
+  "requirement_id": "S02-R30",
+  "intended_user": "Authorised factory supervisor",
+  "activity": "Identify which machine needs an alarm and supervisor attention",
+  "procedure": "Present the same MACHINE-01 fault and MACHINE-02 normal status to the same operator. Time manual and prototype lookups from presentation to the correct answer using the same stopwatch.",
+  "evidence_refs": [
+    "fixtures/scenario-cases.yml"
+  ],
+  "baseline": {
+    "value": 60,
+    "unit": "s",
+    "source": "Synthetic illustration, replace with an observed result",
+    "kind": "simulated"
+  },
+  "prototype": {
+    "value": 40,
+    "unit": "s",
+    "source": "Synthetic illustration, replace with an observed result",
+    "kind": "simulated"
+  },
+  "one_time_cost": {
+    "value": null,
+    "currency": "THB",
+    "source": "Record actual development hours and cite any valued labour, hardware or setup costs."
+  },
+  "annual_operating_cost": {
+    "value": null,
+    "currency": "THB",
+    "source": "Cite operating costs for the chosen deployment."
+  },
+  "assumptions": [
+    "MACHINE-01 is the correct answer in both runs. Use identical start and stop rules."
+  ],
+  "difference": -20,
+  "annual_benefit": null,
+  "annual_net_benefit": null,
+  "simple_payback_years": null,
+  "missing_inputs": [
+    "Observed timings, actual development hours, task frequency, labour cost basis and deployment costs"
+  ]
+}

@@ -1,0 +1,1171 @@
+{
+  "scenario_id": "S02",
+  "title": "Factory Management",
+  "device_behaviours": [
+    {
+      "id": "S02-B01",
+      "sensor_type": "machine_temperature deg C",
+      "actuator_type": "cooling fan",
+      "condition": "above 80 deg C",
+      "command": "start fan",
+      "reported_state": "on",
+      "simulated_effect": "machine temperature falls to 82 deg C",
+      "verification": "Inject S02-X01, send authorised network command, observe reported state and effect for MACHINE-01."
+    },
+    {
+      "id": "S02-B02",
+      "sensor_type": "vibration mm/s",
+      "actuator_type": "machine control",
+      "condition": "above 10 mm/s",
+      "command": "slow machine",
+      "reported_state": "slow",
+      "simulated_effect": "machine speed falls from 100 to 60 rpm",
+      "verification": "Inject S02-X02, send authorised network command, observe reported state and effect for MACHINE-01."
+    },
+    {
+      "id": "S02-B03",
+      "sensor_type": "machine_status enum",
+      "actuator_type": "warning alarm",
+      "condition": "fault state",
+      "command": "activate alarm",
+      "reported_state": "on",
+      "simulated_effect": "fault warning visible",
+      "verification": "Inject S02-X03, send authorised network command, observe reported state and effect for MACHINE-01."
+    },
+    {
+      "id": "S02-B04",
+      "sensor_type": "production_count items",
+      "actuator_type": "conveyor control",
+      "condition": "target 100 items reached",
+      "command": "stop conveyor",
+      "reported_state": "stopped",
+      "simulated_effect": "conveyor throughput becomes 0 items/min",
+      "verification": "Inject S02-X04, send authorised network command, observe reported state and effect for MACHINE-01."
+    }
+  ],
+  "workflow_rules": [
+    {
+      "id": "S02-G01",
+      "description": "temperature threshold",
+      "inputs": [
+        "above 80 deg C"
+      ],
+      "output": "fan on",
+      "verification": "Run S02-C05; inspect SQL/browser status."
+    },
+    {
+      "id": "S02-G02",
+      "description": "vibration safety",
+      "inputs": [
+        "above 10 mm/s"
+      ],
+      "output": "machine slows or stops",
+      "verification": "Run S02-C06; inspect SQL/browser status."
+    },
+    {
+      "id": "S02-G03",
+      "description": "fault alert",
+      "inputs": [
+        "status fault"
+      ],
+      "output": "alarm on",
+      "verification": "Run S02-C07; inspect SQL/browser status."
+    },
+    {
+      "id": "S02-G04",
+      "description": "batch stop",
+      "inputs": [
+        "count at least 100 items"
+      ],
+      "output": "conveyor stopped",
+      "verification": "Run S02-C08; inspect SQL/browser status."
+    },
+    {
+      "id": "S02-G05",
+      "description": "maintenance and lost link",
+      "inputs": [
+        "maintenance record M-01 or stale link"
+      ],
+      "output": "record history, deny unsafe remote control and show stale alert",
+      "verification": "Run S02-C09; inspect SQL/browser status."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "S02-R01",
+      "statement": "Implement machine_temperature to cooling fan: above 80 deg C; machine temperature falls to 82 deg C.",
+      "clo": [
+        "CLO2"
+      ],
+      "evidence": "External MQTT event S02-X01, raw/SQL event ID, dashboard and command/state/effect",
+      "device_behaviour_ids": [
+        "S02-B01"
+      ],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C01"
+      ]
+    },
+    {
+      "id": "S02-R02",
+      "statement": "Implement vibration to machine control: above 10 mm/s; machine speed falls from 100 to 60 rpm.",
+      "clo": [
+        "CLO2"
+      ],
+      "evidence": "External MQTT event S02-X02, raw/SQL event ID, dashboard and command/state/effect",
+      "device_behaviour_ids": [
+        "S02-B02"
+      ],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C02"
+      ]
+    },
+    {
+      "id": "S02-R03",
+      "statement": "Implement machine_status to warning alarm: fault state; fault warning visible.",
+      "clo": [
+        "CLO2"
+      ],
+      "evidence": "External MQTT event S02-X03, raw/SQL event ID, dashboard and command/state/effect",
+      "device_behaviour_ids": [
+        "S02-B03"
+      ],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C03"
+      ]
+    },
+    {
+      "id": "S02-R04",
+      "statement": "Implement production_count to conveyor control: target 100 items reached; conveyor throughput becomes 0 items/min.",
+      "clo": [
+        "CLO2"
+      ],
+      "evidence": "External MQTT event S02-X04, raw/SQL event ID, dashboard and command/state/effect",
+      "device_behaviour_ids": [
+        "S02-B04"
+      ],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C04"
+      ]
+    },
+    {
+      "id": "S02-R05",
+      "statement": "Apply temperature threshold: fan on.",
+      "clo": [
+        "CLO2",
+        "CLO3"
+      ],
+      "evidence": "Typed fixture and SQL/browser status in S02-C05",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [
+        "S02-G01"
+      ],
+      "public_case_ids": [
+        "S02-C05"
+      ]
+    },
+    {
+      "id": "S02-R06",
+      "statement": "Apply vibration safety: machine slows or stops.",
+      "clo": [
+        "CLO2",
+        "CLO3"
+      ],
+      "evidence": "Typed fixture and SQL/browser status in S02-C06",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [
+        "S02-G02"
+      ],
+      "public_case_ids": [
+        "S02-C06"
+      ]
+    },
+    {
+      "id": "S02-R07",
+      "statement": "Apply fault alert: alarm on.",
+      "clo": [
+        "CLO2",
+        "CLO3"
+      ],
+      "evidence": "Typed fixture and SQL/browser status in S02-C07",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [
+        "S02-G03"
+      ],
+      "public_case_ids": [
+        "S02-C07"
+      ]
+    },
+    {
+      "id": "S02-R08",
+      "statement": "Apply batch stop: conveyor stopped.",
+      "clo": [
+        "CLO2",
+        "CLO3"
+      ],
+      "evidence": "Typed fixture and SQL/browser status in S02-C08",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [
+        "S02-G04"
+      ],
+      "public_case_ids": [
+        "S02-C08"
+      ]
+    },
+    {
+      "id": "S02-R09",
+      "statement": "Apply maintenance and lost link: record history, deny unsafe remote control and show stale alert.",
+      "clo": [
+        "CLO2",
+        "CLO3"
+      ],
+      "evidence": "Typed fixture and SQL/browser status in S02-C09",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [
+        "S02-G05"
+      ],
+      "public_case_ids": [
+        "S02-C09"
+      ]
+    },
+    {
+      "id": "S02-R20",
+      "statement": "Trace valid external MQTT telemetry to raw, processed SQL and responsive smartphone dashboard.",
+      "clo": [
+        "CLO2"
+      ],
+      "evidence": "Independent subscriber, raw and SQL event-ID query, phone browser result",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C20"
+      ]
+    },
+    {
+      "id": "S02-R21",
+      "statement": "Reject malformed telemetry without raw or SQL persistence.",
+      "clo": [
+        "CLO2",
+        "CLO5"
+      ],
+      "evidence": "Rejection signal and absence by event ID",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C21"
+      ]
+    },
+    {
+      "id": "S02-R22",
+      "statement": "Permit only authorised network control and show reported state and effect.",
+      "clo": [
+        "CLO2",
+        "CLO5"
+      ],
+      "evidence": "Command, report and effect trace",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C22"
+      ]
+    },
+    {
+      "id": "S02-R23",
+      "statement": "Investigate and recover from duplicate delivery.",
+      "clo": [
+        "CLO2",
+        "CLO4",
+        "CLO5"
+      ],
+      "evidence": "F-01 reset, trigger, inspected records, recovery rerun",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C23"
+      ]
+    },
+    {
+      "id": "S02-R24",
+      "statement": "Investigate and recover from failed database write.",
+      "clo": [
+        "CLO2",
+        "CLO4",
+        "CLO5"
+      ],
+      "evidence": "F-02 reset, trigger, inspected records, recovery rerun",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C24"
+      ]
+    },
+    {
+      "id": "S02-R25",
+      "statement": "Investigate and recover from invalid telemetry.",
+      "clo": [
+        "CLO2",
+        "CLO4",
+        "CLO5"
+      ],
+      "evidence": "F-03 reset, trigger, inspected records, recovery rerun",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C25"
+      ]
+    },
+    {
+      "id": "S02-R26",
+      "statement": "Investigate and recover from database read outage.",
+      "clo": [
+        "CLO2",
+        "CLO4",
+        "CLO5"
+      ],
+      "evidence": "F-04 reset, trigger, inspected records, recovery rerun",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C26"
+      ]
+    },
+    {
+      "id": "S02-R30",
+      "statement": "Compare a manual baseline with the implemented prototype under the identical synthetic task fixture and document sourced costs.",
+      "clo": [
+        "CLO3"
+      ],
+      "evidence": "Timed baseline and prototype, cost-benefit JSON, assumption source and arithmetic",
+      "device_behaviour_ids": [],
+      "workflow_rule_ids": [],
+      "public_case_ids": [
+        "S02-C30"
+      ]
+    }
+  ],
+  "public_cases": [
+    {
+      "id": "S02-C01",
+      "requirement_ids": [
+        "S02-R01"
+      ],
+      "given": "Synthetic MACHINE-01 machine_temperature is 85 deg C, satisfying above 80 deg C.",
+      "when": "Inject S02-X01 and issue authorised start fan network command.",
+      "then": "cooling fan reports on; machine temperature falls to 82 deg C; SQL and browser show 85 deg C for the same event ID.",
+      "fixture_ids": [
+        "S02-X01"
+      ]
+    },
+    {
+      "id": "S02-C02",
+      "requirement_ids": [
+        "S02-R02"
+      ],
+      "given": "Synthetic MACHINE-01 vibration is 12 mm/s, satisfying above 10 mm/s.",
+      "when": "Inject S02-X02 and issue authorised slow machine network command.",
+      "then": "machine control reports slow; machine speed falls from 100 to 60 rpm; SQL and browser show 12 mm/s for the same event ID.",
+      "fixture_ids": [
+        "S02-X02"
+      ]
+    },
+    {
+      "id": "S02-C03",
+      "requirement_ids": [
+        "S02-R03"
+      ],
+      "given": "Synthetic MACHINE-01 machine_status is fault enum, satisfying fault state.",
+      "when": "Inject S02-X03 and issue authorised activate alarm network command.",
+      "then": "warning alarm reports on; fault warning visible; SQL and browser show fault enum for the same event ID.",
+      "fixture_ids": [
+        "S02-X03"
+      ]
+    },
+    {
+      "id": "S02-C04",
+      "requirement_ids": [
+        "S02-R04"
+      ],
+      "given": "Synthetic MACHINE-01 production_count is 100 items, satisfying target 100 items reached.",
+      "when": "Inject S02-X04 and issue authorised stop conveyor network command.",
+      "then": "conveyor control reports stopped; conveyor throughput becomes 0 items/min; SQL and browser show 100 items for the same event ID.",
+      "fixture_ids": [
+        "S02-X04"
+      ]
+    },
+    {
+      "id": "S02-C05",
+      "requirement_ids": [
+        "S02-R05"
+      ],
+      "given": "Fixed synthetic fields: {\"temperature_deg_c\": 85}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "fan on; temperature falls 85 to 82 deg C; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S02-X05"
+      ]
+    },
+    {
+      "id": "S02-C06",
+      "requirement_ids": [
+        "S02-R06"
+      ],
+      "given": "Fixed synthetic fields: {\"vibration_mm_s\": 12}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "machine reports slow; speed falls 100 to 60 rpm; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S02-X06"
+      ]
+    },
+    {
+      "id": "S02-C07",
+      "requirement_ids": [
+        "S02-R07"
+      ],
+      "given": "Fixed synthetic fields: {\"machine_status\": \"fault\"}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "alarm on and fault warning visible; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S02-X07"
+      ]
+    },
+    {
+      "id": "S02-C08",
+      "requirement_ids": [
+        "S02-R08"
+      ],
+      "given": "Fixed synthetic fields: {\"production_count\": 100, \"target_count\": 100}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "conveyor stopped; throughput 0 items/min; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S02-X08"
+      ]
+    },
+    {
+      "id": "S02-C09",
+      "requirement_ids": [
+        "S02-R09"
+      ],
+      "given": "Fixed synthetic fields: {\"link_state\": \"stale\", \"machine_id\": \"MACHINE-01\", \"maintenance_id\": \"M-01\"}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "M-01 recorded; stale alert shown and remote control denied; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S02-X09"
+      ]
+    },
+    {
+      "id": "S02-C20",
+      "requirement_ids": [
+        "S02-R20"
+      ],
+      "given": "Scoped external broker and clean local SQL.",
+      "when": "Publish fixed event; inspect independent MQTT observation, raw row, SQL row and phone view.",
+      "then": "One raw and one SQL row for s02-trace-01, processed 85 deg C; phone browser shows the same source event ID, value and unit.",
+      "fixture_ids": [
+        "S02-X20"
+      ]
+    },
+    {
+      "id": "S02-C21",
+      "requirement_ids": [
+        "S02-R21"
+      ],
+      "given": "The required typed numeric field is missing and the generic value is the string bad.",
+      "when": "Inject malformed JSON value through simulator.",
+      "then": "Rejected; no raw row and no SQL row for event ID.",
+      "fixture_ids": [
+        "S02-X21"
+      ]
+    },
+    {
+      "id": "S02-C22",
+      "requirement_ids": [
+        "S02-R22"
+      ],
+      "given": "Authorised operator and synthetic device.",
+      "when": "Send network command and observe state topic and updated process value.",
+      "then": "Command accepted; cooling fan reports on and machine temperature falls to 82 deg C.",
+      "fixture_ids": [
+        "S02-X22"
+      ]
+    },
+    {
+      "id": "S02-C23",
+      "requirement_ids": [
+        "S02-R23"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Publish same event ID twice",
+      "then": "Exactly one raw and one SQL record; duplicate recorded without duplicate effect.",
+      "fixture_ids": [
+        "S02-X23"
+      ]
+    },
+    {
+      "id": "S02-C24",
+      "requirement_ids": [
+        "S02-R24"
+      ],
+      "given": "Clean run; failed and fresh event IDs absent from raw and SQL.",
+      "when": "Inject one SQL write failure for failed ID, restore writes, query failed ID, then publish fresh post-restore ID.",
+      "then": "Failed ID: raw present, SQL absent (missed unless explicit documented replay is run). Fresh ID: one raw and one SQL row. Evidence states whether failed ID was missed or recovered; no implicit retry claim.",
+      "fixture_ids": [
+        "S02-X24"
+      ]
+    },
+    {
+      "id": "S02-C25",
+      "requirement_ids": [
+        "S02-R25"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Publish invalid numeric field",
+      "then": "Rejected with reason; neither raw nor SQL row created.",
+      "fixture_ids": [
+        "S02-X25"
+      ]
+    },
+    {
+      "id": "S02-C26",
+      "requirement_ids": [
+        "S02-R26"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Stop SQL read or inject read failure",
+      "then": "API returns safe HTTP 503 without internal details; after restart, same event is readable.",
+      "fixture_ids": [
+        "S02-X26"
+      ]
+    },
+    {
+      "id": "S02-C30",
+      "requirement_ids": [
+        "S02-R30"
+      ],
+      "given": "Fixed synthetic task: MACHINE-01 status fault; MACHINE-02 status normal. Correct answer: MACHINE-01 requires alarm and supervisor attention.",
+      "when": "Present the identical task to the same role; time manual baseline and implemented prototype from task presentation to correct answer with the same stopwatch procedure.",
+      "then": "Record two observed elapsed times in s and their prototype-minus-baseline difference in s; answer is correct in both runs. Before execution, elapsed times and difference are null; annual net/payback remain null without sourced frequency/cost data.",
+      "fixture_ids": [
+        "S02-X30",
+        "S02-X31"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "S02-X01",
+      "kind": "valid_telemetry",
+      "event_id": "s02-event-01",
+      "payload": {
+        "event_id": "s02-event-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "machine_temperature deg C",
+        "value": 85,
+        "unit": "deg C",
+        "command": "start fan",
+        "sensor_field": "machine_temperature"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 85,
+        "processed_unit": "deg C",
+        "reported_state": "on",
+        "simulated_effect": "machine temperature falls to 82 deg C",
+        "effect_value": 82,
+        "effect_unit": "deg C"
+      }
+    },
+    {
+      "id": "S02-X02",
+      "kind": "valid_telemetry",
+      "event_id": "s02-event-02",
+      "payload": {
+        "event_id": "s02-event-02",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "vibration mm/s",
+        "value": 12,
+        "unit": "mm/s",
+        "command": "slow machine",
+        "sensor_field": "vibration"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 12,
+        "processed_unit": "mm/s",
+        "reported_state": "slow",
+        "simulated_effect": "machine speed falls from 100 to 60 rpm",
+        "effect_value": 60,
+        "effect_unit": "rpm"
+      }
+    },
+    {
+      "id": "S02-X03",
+      "kind": "valid_telemetry",
+      "event_id": "s02-event-03",
+      "payload": {
+        "event_id": "s02-event-03",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "machine_status enum",
+        "value": "fault",
+        "unit": "enum",
+        "command": "activate alarm",
+        "sensor_field": "machine_status"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "fault",
+        "processed_unit": "enum",
+        "reported_state": "on",
+        "simulated_effect": "fault warning visible",
+        "effect_value": "on",
+        "effect_unit": "enum"
+      }
+    },
+    {
+      "id": "S02-X04",
+      "kind": "valid_telemetry",
+      "event_id": "s02-event-04",
+      "payload": {
+        "event_id": "s02-event-04",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "production_count items",
+        "value": 100,
+        "unit": "items",
+        "command": "stop conveyor",
+        "sensor_field": "production_count"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 100,
+        "processed_unit": "items",
+        "reported_state": "stopped",
+        "simulated_effect": "conveyor throughput becomes 0 items/min",
+        "effect_value": 0,
+        "effect_unit": "items/min"
+      }
+    },
+    {
+      "id": "S02-X20",
+      "kind": "valid_telemetry",
+      "event_id": "s02-trace-01",
+      "payload": {
+        "event_id": "s02-trace-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:01:00Z",
+        "value": 85,
+        "unit": "deg C",
+        "sensor_field": "machine_temperature"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 85,
+        "processed_unit": "deg C"
+      }
+    },
+    {
+      "id": "S02-X21",
+      "kind": "invalid_telemetry",
+      "event_id": "s02-bad-01",
+      "payload": {
+        "event_id": "s02-bad-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:02:00Z",
+        "value": "bad",
+        "unit": "scenario-unit"
+      },
+      "expected": {
+        "status": "rejected",
+        "raw_present": false,
+        "sql_present": false,
+        "rejection_reason": "Missing typed numeric field and invalid numeric value"
+      }
+    },
+    {
+      "id": "S02-X22",
+      "kind": "command",
+      "event_id": "s02-command-01",
+      "payload": {
+        "event_id": "s02-command-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "command": "start fan",
+        "role": "operator"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": false,
+        "sql_present": false,
+        "reported_state": "on",
+        "simulated_effect": "machine temperature falls to 82 deg C"
+      }
+    },
+    {
+      "id": "S02-X23",
+      "kind": "recovery",
+      "event_id": "s02-failure-01",
+      "payload": {
+        "event_id": "s02-failure-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:11:00Z",
+        "failure": "duplicate delivery",
+        "value": 85,
+        "unit": "deg C",
+        "sensor_field": "machine_temperature"
+      },
+      "expected": {
+        "status": "recovered",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 85,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null
+      }
+    },
+    {
+      "id": "S02-X24",
+      "kind": "recovery",
+      "event_id": "s02-failure-02",
+      "payload": {
+        "event_id": "s02-failure-02",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:12:00Z",
+        "failure": "failed database write",
+        "value": 85,
+        "unit": "deg C",
+        "write_fault": "single_injected_sql_write_error",
+        "fresh_event_id": "s02-failure-02-fresh",
+        "fresh_timestamp": "2026-11-25T12:24:01Z",
+        "sensor_field": "machine_temperature",
+        "fresh_payload": {
+          "event_id": "s02-failure-02-fresh",
+          "run_id": "synthetic-run-01",
+          "device_id": "MACHINE-01",
+          "timestamp": "2026-11-25T12:24:01Z",
+          "sensor_field": "machine_temperature",
+          "value": 85,
+          "unit": "deg C"
+        }
+      },
+      "expected": {
+        "status": "missed_then_fresh_recovered",
+        "raw_present": true,
+        "sql_present": false,
+        "processed_value": 85,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null,
+        "fresh_raw_present": true,
+        "fresh_sql_present": true,
+        "failed_event_result": "missed unless explicit documented replay",
+        "fresh_processed_value": 85,
+        "fresh_processed_unit": "deg C"
+      }
+    },
+    {
+      "id": "S02-X25",
+      "kind": "invalid_telemetry",
+      "event_id": "s02-failure-03",
+      "payload": {
+        "event_id": "s02-failure-03",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:13:00Z",
+        "failure": "invalid telemetry",
+        "value": "invalid",
+        "unit": "deg C",
+        "sensor_field": "machine_temperature"
+      },
+      "expected": {
+        "status": "rejected",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null,
+        "rejection_field": "machine_temperature"
+      }
+    },
+    {
+      "id": "S02-X26",
+      "kind": "recovery",
+      "event_id": "s02-failure-04",
+      "payload": {
+        "event_id": "s02-failure-04",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:14:00Z",
+        "failure": "database read outage",
+        "value": 85,
+        "unit": "deg C",
+        "sensor_field": "machine_temperature"
+      },
+      "expected": {
+        "status": "recovered",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 85,
+        "processed_unit": "deg C",
+        "http_status_during_outage": 503
+      }
+    },
+    {
+      "id": "S02-X30",
+      "kind": "baseline",
+      "event_id": "s02-cost-30",
+      "payload": {
+        "event_id": "s02-cost-30",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "task": "supervisor seconds to identify a machine fault",
+        "elapsed_s": null,
+        "timestamp": "2026-11-25T12:30:00Z",
+        "task_fixture": "MACHINE-01 status fault; MACHINE-02 status normal.",
+        "timer_method": "same stopwatch from presentation to correct answer",
+        "correct_answer": "MACHINE-01 requires alarm and supervisor attention.",
+        "run_mode": "baseline"
+      },
+      "expected": {
+        "status": "awaiting_observed_run",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "s",
+        "correct_answer": "MACHINE-01 requires alarm and supervisor attention."
+      }
+    },
+    {
+      "id": "S02-X31",
+      "kind": "prototype",
+      "event_id": "s02-cost-31",
+      "payload": {
+        "event_id": "s02-cost-31",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "task": "supervisor seconds to identify a machine fault",
+        "elapsed_s": null,
+        "timestamp": "2026-11-25T12:30:00Z",
+        "task_fixture": "MACHINE-01 status fault; MACHINE-02 status normal.",
+        "timer_method": "same stopwatch from presentation to correct answer",
+        "correct_answer": "MACHINE-01 requires alarm and supervisor attention.",
+        "run_mode": "prototype"
+      },
+      "expected": {
+        "status": "awaiting_observed_run",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "s",
+        "correct_answer": "MACHINE-01 requires alarm and supervisor attention."
+      }
+    },
+    {
+      "id": "S02-X05",
+      "kind": "valid_telemetry",
+      "event_id": "s02-rule-05",
+      "payload": {
+        "event_id": "s02-rule-05",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:05:00Z",
+        "temperature_deg_c": 85
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "fan on; temperature falls 85 to 82 deg C",
+        "processed_unit": "status",
+        "reported_state": "fan on; temperature falls 85 to 82 deg C"
+      }
+    },
+    {
+      "id": "S02-X06",
+      "kind": "valid_telemetry",
+      "event_id": "s02-rule-06",
+      "payload": {
+        "event_id": "s02-rule-06",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:06:00Z",
+        "vibration_mm_s": 12
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "machine reports slow; speed falls 100 to 60 rpm",
+        "processed_unit": "status",
+        "reported_state": "machine reports slow; speed falls 100 to 60 rpm"
+      }
+    },
+    {
+      "id": "S02-X07",
+      "kind": "valid_telemetry",
+      "event_id": "s02-rule-07",
+      "payload": {
+        "event_id": "s02-rule-07",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:07:00Z",
+        "machine_status": "fault"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "alarm on and fault warning visible",
+        "processed_unit": "status",
+        "reported_state": "alarm on and fault warning visible"
+      }
+    },
+    {
+      "id": "S02-X08",
+      "kind": "valid_telemetry",
+      "event_id": "s02-rule-08",
+      "payload": {
+        "event_id": "s02-rule-08",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:08:00Z",
+        "production_count": 100,
+        "target_count": 100
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "conveyor stopped; throughput 0 items/min",
+        "processed_unit": "status",
+        "reported_state": "conveyor stopped; throughput 0 items/min"
+      }
+    },
+    {
+      "id": "S02-X09",
+      "kind": "valid_telemetry",
+      "event_id": "s02-rule-09",
+      "payload": {
+        "event_id": "s02-rule-09",
+        "run_id": "synthetic-run-01",
+        "device_id": "MACHINE-01",
+        "timestamp": "2026-11-25T12:09:00Z",
+        "maintenance_id": "M-01",
+        "machine_id": "MACHINE-01",
+        "link_state": "stale"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "M-01 recorded; stale alert shown and remote control denied",
+        "processed_unit": "status",
+        "reported_state": "M-01 recorded; stale alert shown and remote control denied"
+      }
+    }
+  ],
+  "failure_cases": [
+    {
+      "id": "F-01",
+      "requirement_ids": [
+        "S02-R23"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Publish same event ID twice",
+      "expected": "Exactly one raw and one SQL record; duplicate recorded without duplicate effect.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S02-X23"
+      ]
+    },
+    {
+      "id": "F-02",
+      "requirement_ids": [
+        "S02-R24"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Inject one documented SQL write failure for the fixed failed event ID; retain raw acceptance and record the write error.",
+      "expected": "Failed event remains in raw and has no SQL row immediately. Restore writes; inspect that same failed ID and classify it as missed unless the documented explicit retry/replay is invoked. Publish a fresh post-restore event ID; it has one raw row and one SQL row. No automatic replay is assumed.",
+      "evidence": "Record independent MQTT observation, raw and SQL queries for both failed and fresh IDs, injected write error, restore action and any explicit replay command.",
+      "reset": "Clear only the scoped synthetic run, restore database writes, verify both IDs absent, then run failed-write and fresh-event sequence again.",
+      "fixture_ids": [
+        "S02-X24"
+      ]
+    },
+    {
+      "id": "F-03",
+      "requirement_ids": [
+        "S02-R25"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Publish invalid numeric field",
+      "expected": "Rejected with reason; neither raw nor SQL row created.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S02-X25"
+      ]
+    },
+    {
+      "id": "F-04",
+      "requirement_ids": [
+        "S02-R26"
+      ],
+      "start_state": "Seed the clean run and verify the same event is readable before inducing the read outage.",
+      "trigger": "Stop SQL read or inject read failure",
+      "expected": "API returns safe HTTP 503 without internal details; after restart, same event is readable.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S02-X26"
+      ]
+    }
+  ],
+  "mqtt": {
+    "broker_host": "test.mosquitto.org",
+    "broker_port": 1883,
+    "namespace_pattern": "128-354/s02/{run_id}",
+    "telemetry_topic_pattern": "128-354/s02/{run_id}/telemetry/{device_id}",
+    "command_topic_pattern": "128-354/s02/{run_id}/command/{device_id}",
+    "state_topic_pattern": "128-354/s02/{run_id}/state/{device_id}",
+    "client_id_pattern": "s02-{run_id}-{role}",
+    "qos": 1,
+    "encoding": "JSON UTF-8",
+    "event_id_field": "event_id",
+    "observer_step": "Use a separate MQTT client subscribed to scoped telemetry, command and state topics; record event ID, topic, timestamp and payload."
+  },
+  "interfaces": {
+    "simulator_injection": "Document a CLI command or local HTTP POST accepting case ID plus JSON fixture; preserve event_id and device_id.",
+    "raw_inspection": "Document a read-only query by event_id returning accepted payload and timestamp or no row.",
+    "sql_inspection": "Document a read-only Docker SQL query by source event_id returning typed value, unit, status and timestamp.",
+    "dashboard_page": "Document browser page path and test a smartphone viewport at 390 px width.",
+    "dashboard_data": "Document JSON endpoint or browser data mapping by source event_id; compare with SQL.",
+    "command_transport": "Document authorised network MQTT command topic/payload with device_id, run_id and command.",
+    "state_transport": "Document MQTT reported state topic/payload with source command event_id and simulated effect.",
+    "reset": "Document CLI or local endpoint to reset only scoped synthetic run; restore services and seed."
+  },
+  "workstreams": [
+    {
+      "id": "W1",
+      "name": "Device and gateway",
+      "deliverable": "Reusable synthetic simulator and device/actuator feedback",
+      "integration_boundary": "Publish typed telemetry and accept scoped commands",
+      "verification_case_ids": [
+        "S02-C01",
+        "S02-C23"
+      ],
+      "primary_failure_id": "F-01",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W2",
+      "name": "Ingestion and raw storage",
+      "deliverable": "External MQTT subscriber, validation and raw event store",
+      "integration_boundary": "Broker event ID into accepted raw row",
+      "verification_case_ids": [
+        "S02-C02",
+        "S02-C24"
+      ],
+      "primary_failure_id": "F-02",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W3",
+      "name": "Processing and SQL",
+      "deliverable": "Deterministic rules and Docker-managed SQL result",
+      "integration_boundary": "Raw event ID into typed SQL row",
+      "verification_case_ids": [
+        "S02-C03",
+        "S02-C25"
+      ],
+      "primary_failure_id": "F-03",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W4",
+      "name": "Dashboard and control",
+      "deliverable": "Phone-responsive Python dashboard, permissions and command/status",
+      "integration_boundary": "SQL result to browser and network command to reported effect",
+      "verification_case_ids": [
+        "S02-C04",
+        "S02-C26"
+      ],
+      "primary_failure_id": "F-04",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W5",
+      "name": "Failure and recovery",
+      "deliverable": "Reproducible four-failure runbook and evidence",
+      "integration_boundary": "Orchestrate service boundaries and reset",
+      "verification_case_ids": [
+        "S02-C20",
+        "S02-C30"
+      ],
+      "primary_failure_id": null,
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W6",
+      "name": "Reproducibility and cost",
+      "deliverable": "Clean-start docs, safe data and AI evidence, and cost-benefit YAML",
+      "integration_boundary": "Two clean runs, comparison and ZIP",
+      "verification_case_ids": [
+        "S02-C20",
+        "S02-C30"
+      ],
+      "primary_failure_id": null,
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    }
+  ],
+  "cost_comparison": {
+    "requirement_id": "S02-R30",
+    "feature": "supervisor seconds to identify a machine fault",
+    "user": "Authorised factory supervisor",
+    "baseline_condition": "Fixed task: MACHINE-01 status fault; MACHINE-02 status normal. Manual lookup with same presentation, operator and stopwatch method. Observe elapsed seconds in a student run.",
+    "prototype_condition": "Same fixed task: MACHINE-01 status fault; MACHINE-02 status normal. Implemented prototype lookup with same presentation, operator and stopwatch method. Observe elapsed seconds in a student run.",
+    "metric": "supervisor seconds to identify a machine fault",
+    "unit": "s",
+    "expected_direction": "lower if demonstrated; report measured direction even if not lower",
+    "evidence_case_id": "S02-C30",
+    "candidate_costs": [
+      {
+        "name": "Local development effort",
+        "amount": null,
+        "unit": "hours",
+        "basis": "Record actual group time before costing; no value supplied in source.",
+        "input_type": "measured"
+      },
+      {
+        "name": "Optional hosting or hardware",
+        "amount": null,
+        "unit": "currency/year",
+        "basis": "Use a cited supplier quote only if deployed; free local prototype needs no paid account.",
+        "input_type": "estimated"
+      }
+    ],
+    "missing_input_rule": "Record observed baseline and prototype seconds only after both runs; until then keep elapsed, difference, annual net and payback null. Never infer annual savings from one task."
+  }
+}
