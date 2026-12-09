@@ -1,0 +1,64 @@
+architecture: >-
+  Factory Management (Scenario S02) extends the Lesson 11 IoT stack additively across
+  simulated machines (MACHINE-01 and MACHINE-02), FactoryGateway MQTT bridge, validated
+  raw and processed PostgreSQL ingestion, deterministic threshold/fault/batch/stale-link
+  rules, FastAPI role-enforced endpoints, and a 390 px responsive phone dashboard.
+  Application-side S02 traffic uses QoS 1 UTF-8 JSON on 128-354/s02/{run_id}/{telemetry,command,state}/{device_id}
+  with distinct s02-{run_id}-{role} client IDs while preserving the Lesson 11 baseline path.
+requirements:
+  - id: "US-01"
+    implementation: "S02 MQTT telemetry traces to raw and processed SQL and renders on a 390 px responsive dashboard."
+    evidence_refs:
+      - "SCENARIO.md"
+      - "fixtures/scenario-cases.yml"
+  - id: "US-02"
+    implementation: "Simulated cooling fan (85 to 82 deg C above 80 deg C) and machine speed control (100 to 60 rpm above 10 mm/s) for manual commands and automatic rules."
+    evidence_refs:
+      - "configurations/factory_registry.py"
+      - "devices/factory_machine.py"
+      - "gateway/factory_gateway.py"
+  - id: "US-03"
+    implementation: "Manual and automatic fault alarm activation on machine_status fault and conveyor stop at target 100 items."
+    evidence_refs:
+      - "configurations/factory_registry.py"
+      - "devices/factory_machine.py"
+  - id: "US-04"
+    implementation: "Retains synthetic maintenance IDs such as M-01 across stale-link observations, alerts supervisor, and denies stale-link remote control."
+    evidence_refs:
+      - "devices/factory_machine.py"
+      - "fixtures/scenario-cases.yml"
+  - id: "US-05"
+    implementation: "Authorised operator commands publish over MQTT and receive a separate state report citing command_event_id; viewer role is denied before publish."
+    evidence_refs:
+      - "devices/factory_machine.py"
+      - "gateway/factory_gateway.py"
+      - "tests/test_s02_w1_devices.py"
+  - id: "US-06"
+    implementation: "Rejects malformed and invalid-type telemetry before raw/SQL persistence and supports F-01..F-04 diagnosis, recovery, and scoped reset."
+    evidence_refs:
+      - "fixtures/scenario-cases.yml"
+      - "SCENARIO.md"
+  - id: "US-07"
+    implementation: "Comparable stopwatch procedure for manual baseline versus S02 prototype fault identification on MACHINE-01 and MACHINE-02."
+    evidence_refs:
+      - "fixtures/scenario-cases.yml"
+      - "SCENARIO.md"
+baseline_differences: >-
+  Lesson 11 models 28 smart-home devices with boolean power commands on my-house/gw/out.
+  Scenario S02 preserves those 28 baseline devices and adds reusable MACHINE-01 and MACHINE-02
+  twins with four factory sensor types, four multi-state actuators, five workflow rules,
+  maintenance retention, stale-link command denial, role-based operator/viewer access control,
+  scoped external MQTT topics 128-354/s02/{run_id}/..., and separate raw versus processed SQL tables.
+startup_refs:
+  - "README.md"
+  - "compose.yaml"
+responsible_data_handling: >-
+  Uses strictly synthetic machine IDs (MACHINE-01, MACHINE-02), synthetic maintenance IDs (M-01),
+  and random alphanumeric run IDs. Collects no worker names, personal identifiers, or biometrics
+  in compliance with PDPA data-minimisation principles. Enforces operator versus viewer permissions
+  on the backend server, excludes secrets from Git, MQTT payloads, and logs, supports run-scoped
+  deletion via reset, and returns safe HTTP error envelopes without internal stack traces.
+limitations: >-
+  Simulated factory physics use deterministic step effects (85 to 82 deg C, 100 to 60 rpm, 0 items/min)
+  rather than continuous thermal/mechanical differential equations, and test.mosquitto.org is an
+  unencrypted public broker used strictly for synthetic test payloads without credentials.

@@ -1,0 +1,36 @@
+requirement_id: "S02-R30"
+intended_user: "Authorised factory supervisor"
+activity: "Identify which machine reports a fault and requires alarm activation and supervisor attention"
+procedure: >-
+  Present identical synthetic state (MACHINE-01 fault, MACHINE-02 normal) to the same operator
+  and measure elapsed seconds from presentation to correct identification using the same stopwatch
+  for manual lookup versus prototype dashboard lookup.
+evidence_refs:
+  - "fixtures/scenario-cases.yml"
+  - "SCENARIO.md"
+baseline:
+  value: 48.0
+  unit: "s"
+  source: "Preliminary dry-run baseline timing; replaced with final observed trial in W6."
+  kind: "simulated"
+prototype:
+  value: 14.0
+  unit: "s"
+  source: "Preliminary dry-run prototype timing; replaced with final observed trial in W6."
+  kind: "simulated"
+one_time_cost:
+  value: null
+  currency: "THB"
+  source: "Local student development effort recorded in hours; no paid hardware or cloud deployment purchased."
+annual_operating_cost:
+  value: null
+  currency: "THB"
+  source: "Runs locally in Docker Compose with free synthetic test broker; no paid hosting contract deployed."
+assumptions:
+  - "MACHINE-01 is in fault state and MACHINE-02 is in normal state under identical start/stop stopwatch rules."
+difference: -34.0
+annual_benefit: null
+annual_net_benefit: null
+simple_payback_years: null
+missing_inputs:
+  - "Verified annual fault-check frequency per shift, valued supervisor hourly wage rate in THB, and production hosting quote"
