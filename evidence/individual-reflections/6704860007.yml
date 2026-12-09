@@ -1,12 +1,27 @@
 student_id: "6704860007"
 reflections:
-  - topic: "Workstream assignment"
-    reflection: "Initial CI scaffold; replaced by student 6704860007 with authored workstream implementation and verification evidence in their own pull request."
+  - topic: "Contribution to W2 Ingestion Subscriber, Raw Storage, and F-02 SQL Write Failure"
+    reflection: >-
+      I authored database/factory_s02.sql (and appended the additive S02 tables to database/init.sql),
+      ingestion/factory_validator.py, ingestion/factory_store.py, and ingestion/factory_subscriber.py,
+      integrating S02 MQTT ingestion (128-354/s02/{run_id}/{telemetry,state}/+) into IngestionApplication
+      without disrupting the Lesson 11 subscriber pipeline. Separating factory_raw_events from
+      factory_telemetry_events enabled exact observation and recovery analysis for F-02 (AC-14).
     evidence_refs:
-      - "SCENARIO.md"
-  - topic: "Verification plan"
-    reflection: "Initial CI scaffold; replaced by student 6704860007 with observed test and runtime verification results."
+      - "database/factory_s02.sql"
+      - "ingestion/factory_validator.py"
+      - "ingestion/factory_store.py"
+      - "ingestion/factory_subscriber.py"
+  - topic: "Verification of Pre-Persistence Validation and AI Output Checking"
+    reflection: >-
+      When reviewing AI-W2-01, I caught that standard isinstance(x, int) accepts JSON booleans as numeric
+      1 or 0 and replaced it with exact type(value) checks plus math.isfinite. I verified AC-12, AC-13,
+      and AC-14 in tests/test_s02_w2_ingestion.py, confirming zero persistence for rejected payloads and
+      deterministic raw-only retention during single SQL write faults.
     evidence_refs:
-      - "fixtures/scenario-cases.yml"
-ai_entry_ids: []
+      - "evidence/ai-use/6704860007.yml"
+      - "evidence/debugging.yml"
+      - "tests/test_s02_w2_ingestion.py"
+ai_entry_ids:
+  - "AI-W2-01"
 integrity_confirmation: true
