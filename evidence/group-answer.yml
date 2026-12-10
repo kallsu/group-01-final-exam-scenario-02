@@ -7,7 +7,7 @@ architecture: >-
   with distinct s02-{run_id}-{role} client IDs while preserving the Lesson 11 baseline path.
 requirements:
   - id: "US-01"
-    implementation: "S02 MQTT telemetry traces to raw and processed SQL and renders on a 390 px responsive dashboard."
+    implementation: "S02 MQTT telemetry traces to raw and processed SQL and renders on a 390 px responsive dashboard; configured for test.mosquitto.org:1883 via compose.s02.yaml and verified across two clean S02-C20 runs (run75e0e2567ce1 and run9429330e4da7)."
     evidence_refs:
       - "SCENARIO.md"
       - "fixtures/scenario-cases.yml"
@@ -16,6 +16,9 @@ requirements:
       - "frontend-web/index.html"
       - "frontend-web/scripts/factory.js"
       - "tests/test_s02_w4_api_ui.py"
+      - "compose.s02.yaml"
+      - "tools/s02_cli.py"
+      - "tests/test_s02_w5_w6_e2e.py"
   - id: "US-02"
     implementation: "Simulated cooling fan (85 to 82 deg C above 80 deg C) and machine speed control (100 to 60 rpm above 10 mm/s) for manual commands and automatic rules."
     evidence_refs:
@@ -57,11 +60,18 @@ requirements:
     evidence_refs:
       - "fixtures/scenario-cases.yml"
       - "SCENARIO.md"
+      - "compose.s02.yaml"
+      - "tools/s02_cli.py"
+      - "tests/test_s02_w5_w6_e2e.py"
   - id: "US-07"
     implementation: "Comparable stopwatch procedure for manual baseline versus S02 prototype fault identification on MACHINE-01 and MACHINE-02."
     evidence_refs:
       - "fixtures/scenario-cases.yml"
       - "SCENARIO.md"
+      - "compose.s02.yaml"
+      - "tools/s02_cli.py"
+      - "tests/test_s02_w5_w6_e2e.py"
+      - "evidence/cost-benefit.yml"
 baseline_differences: >-
   Lesson 11 models 28 smart-home devices with boolean power commands on my-house/gw/out.
   Scenario S02 preserves those 28 baseline devices and adds reusable MACHINE-01 and MACHINE-02
@@ -71,6 +81,8 @@ baseline_differences: >-
 startup_refs:
   - "README.md"
   - "compose.yaml"
+  - "compose.s02.yaml"
+  - "tools/s02_cli.py"
 responsible_data_handling: >-
   Uses strictly synthetic machine IDs (MACHINE-01, MACHINE-02), synthetic maintenance IDs (M-01),
   and random alphanumeric run IDs. Collects no worker names, personal identifiers, or biometrics
