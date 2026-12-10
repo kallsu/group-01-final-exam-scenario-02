@@ -1,12 +1,29 @@
 student_id: "6704860012"
 reflections:
-  - topic: "Workstream assignment"
-    reflection: "Initial CI scaffold; replaced by student 6704860012 with authored workstream implementation and verification evidence in their own pull request."
+  - topic: "Contribution to W4 FastAPI Control Boundary, 390 px Phone Dashboard, and F-04 Outage Recovery"
+    reflection: >-
+      I implemented backend-api/app/data/factory_repository.py, factory_mqtt.py, factory_service.py,
+      and factory_routes.py, plus the 390 px responsive Factory Management dashboard in
+      frontend-web/index.html, scripts/factory.js, and assets/styles/main.css. My backend service
+      enforces operator-only control (HTTP 403 for viewer) and stale-link blocking (HTTP 409)
+      strictly before MQTT publication, and translates SQL read outages (F-04) into safe HTTP 503
+      responses without exposing internal database details.
     evidence_refs:
-      - "SCENARIO.md"
-  - topic: "Verification plan"
-    reflection: "Initial CI scaffold; replaced by student 6704860012 with observed test and runtime verification results."
+      - "backend-api/app/services/factory_service.py"
+      - "backend-api/app/routes/factory_routes.py"
+      - "frontend-web/index.html"
+      - "frontend-web/scripts/factory.js"
+      - "tests/test_s02_w4_api_ui.py"
+  - topic: "Verification of Security Controls, XSS Safety, and 390 px Viewport Usability"
+    reflection: >-
+      When adapting AI-W4-01, I ensured missing role headers default fail-closed to viewer, escaped
+      all dynamic strings with escapeHtml in scripts/factory.js, and preserved Lesson 11 personal-access
+      and actuator scripts so all existing Node and Python contract tests pass. I verified pre-publish
+      denial and HTTP 503 outage recovery in tests/test_s02_w4_api_ui.py.
     evidence_refs:
-      - "fixtures/scenario-cases.yml"
-ai_entry_ids: []
+      - "evidence/ai-use/6704860012.yml"
+      - "evidence/debugging.yml"
+      - "tests/test_s02_w4_api_ui.py"
+ai_entry_ids:
+  - "AI-W4-01"
 integrity_confirmation: true

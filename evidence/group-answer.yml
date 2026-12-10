@@ -11,6 +11,11 @@ requirements:
     evidence_refs:
       - "SCENARIO.md"
       - "fixtures/scenario-cases.yml"
+      - "backend-api/app/routes/factory_routes.py"
+      - "backend-api/app/services/factory_service.py"
+      - "frontend-web/index.html"
+      - "frontend-web/scripts/factory.js"
+      - "tests/test_s02_w4_api_ui.py"
   - id: "US-02"
     implementation: "Simulated cooling fan (85 to 82 deg C above 80 deg C) and machine speed control (100 to 60 rpm above 10 mm/s) for manual commands and automatic rules."
     evidence_refs:
@@ -42,6 +47,11 @@ requirements:
       - "devices/factory_machine.py"
       - "gateway/factory_gateway.py"
       - "tests/test_s02_w1_devices.py"
+      - "backend-api/app/routes/factory_routes.py"
+      - "backend-api/app/services/factory_service.py"
+      - "frontend-web/index.html"
+      - "frontend-web/scripts/factory.js"
+      - "tests/test_s02_w4_api_ui.py"
   - id: "US-06"
     implementation: "Rejects malformed and invalid-type telemetry before raw/SQL persistence and supports F-01..F-04 diagnosis, recovery, and scoped reset."
     evidence_refs:

@@ -1,6 +1,26 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Telemetry | IoT</title><link rel="stylesheet" href="/assets/styles/main.css"></head><body>
 <header><a class="logo" href="/">IoT <span>Lab</span></a><form action="/traces.html" role="search"><label for="search">Search traces by device</label><input id="search" name="device_id" placeholder="Device ID"><button>Search</button></form></header>
-<div class="layout"><nav aria-label="Features"><a class="active" href="/">Telemetry</a><a href="#registration">Device registration</a><a href="#personal-access">Personal access</a><a href="/traces.html">Traces</a><a href="/api/doc">API documentation</a></nav><main><div class="heading"><div><p class="eyebrow">IoT demonstration</p><h1>Telemetry</h1><p>Explore recent readings from the simulated sensors.</p></div><form id="controls"><label for="window">Time range</label><select id="window"><option value="5">Last 5 minutes</option><option value="10">Last 10 minutes</option></select><button>Refresh</button></form></div>
+<div class="layout"><nav aria-label="Features"><a class="active" href="/">Telemetry</a><a href="#factory-s02">Factory S02</a><a href="#registration">Device registration</a><a href="#personal-access">Personal access</a><a href="/traces.html">Traces</a><a href="/api/doc">API documentation</a></nav><main><div class="heading"><div><p class="eyebrow">IoT demonstration</p><h1>Telemetry</h1><p>Explore recent readings from the simulated sensors.</p></div><form id="controls"><label for="window">Time range</label><select id="window"><option value="5">Last 5 minutes</option><option value="10">Last 10 minutes</option></select><button>Refresh</button></form></div>
+<section id="factory-s02" aria-labelledby="s02-title">
+  <h2 id="s02-title">Factory Management · S02 Supervisor View</h2>
+  <p>Phone-ready (390 px) live status for <code>MACHINE-01</code> and <code>MACHINE-02</code>, maintenance retention, and role-checked actuator commands.</p>
+  <div class="s02-toolbar">
+    <div><label for="s02-run-id">Run ID filter</label><input id="s02-run-id" placeholder="Latest active run" autocomplete="off"></div>
+    <div><label for="s02-role">Active role</label><select id="s02-role"><option value="operator">Operator (authorised control)</option><option value="viewer">Viewer (read-only)</option></select></div>
+    <button id="s02-refresh" type="button">Refresh S02</button>
+  </div>
+  <p id="s02-error" class="s02-alert alert-fault" role="alert"></p>
+  <p id="s02-status" role="status" aria-live="polite"></p>
+  <div id="s02-machines" class="grid two s02-grid"></div>
+  <h3>Processed S02 Telemetry &amp; Rule Trace</h3>
+  <div class="table-wrap">
+    <table id="s02-events-table">
+      <caption>Source event ID, original typed input, and processed status</caption>
+      <thead><tr><th scope="col">Event ID</th><th scope="col">Machine</th><th scope="col">Field</th><th scope="col">Typed Input</th><th scope="col">Processed Value / Unit</th><th scope="col">Status</th><th scope="col">Observed</th></tr></thead>
+      <tbody id="s02-events-rows"></tbody>
+    </table>
+  </div>
+</section>
 <section id="registration" aria-labelledby="registration-title">
   <h2 id="registration-title">Device registration</h2>
   <p>Choose a supported simulated device to save its registration. Registration lets the Gateway accept its readings or actuator status; it does not confirm a device connection.</p>
@@ -36,4 +56,4 @@
   <p id="personal-error" role="alert"></p>
   <div class="grid two"><article><h3>Ordinary personal result</h3><pre id="personal-result"></pre></article><article><h3>Separate sensitive result</h3><pre id="personal-sensitive-result"></pre></article></div>
 </section>
-<p id="state" role="status" aria-live="polite"></p><section><h2>Numeric readings</h2><div class="grid two"><article><h3>Temperature</h3><div id="temperature"></div></article><article><h3>PM2.5</h3><div id="pm25"></div></article></div></section><section><h2>Boolean readings</h2><p class="notice">Simulated smoke and gas-leak readings are for teaching only; they are not real safety alerts.</p><div id="cards" class="grid cards"></div><article><h3>State history</h3><p>Step timelines show received readings in the selected window.</p><div id="timelines"></div></article></section></main></div><script type="module" src="/scripts/telemetry.js"></script><script type="module" src="/scripts/registration.js"></script><script type="module" src="/scripts/actuators.js"></script><script type="module" src="/scripts/personal-access.js"></script></body></html>
+<p id="state" role="status" aria-live="polite"></p><section><h2>Numeric readings</h2><div class="grid two"><article><h3>Temperature</h3><div id="temperature"></div></article><article><h3>PM2.5</h3><div id="pm25"></div></article></div></section><section><h2>Boolean readings</h2><p class="notice">Simulated smoke and gas-leak readings are for teaching only; they are not real safety alerts.</p><div id="cards" class="grid cards"></div><article><h3>State history</h3><p>Step timelines show received readings in the selected window.</p><div id="timelines"></div></article></section></main></div><script type="module" src="/scripts/telemetry.js"></script><script type="module" src="/scripts/registration.js"></script><script type="module" src="/scripts/actuators.js"></script><script type="module" src="/scripts/personal-access.js"></script><script type="module" src="/scripts/factory.js"></script></body></html>
