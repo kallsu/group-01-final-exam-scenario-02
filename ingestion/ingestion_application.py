@@ -8,12 +8,14 @@ from psycopg_pool import ConnectionPool
 
 from database import Database
 from event_transformer import EventTransformer
+from factory_store import FactoryStore
+from factory_subscriber import FactorySubscriber
 from subscriber import Subscriber
 from worker import Worker
 
 
 class IngestionApplication:
-    """Configure one shared queue and connection pool for subscriber workers."""
+    """Configure one shared queue and connection pool for Lesson 11 and S02 subscriber workers."""
 
     def positive_int(self, name, default):
         """Read a positive integer setting, warning when a default is used."""
@@ -40,12 +42,15 @@ class IngestionApplication:
         workers = self.positive_int("TRANSFORMER_THREADS", 1)
         queue = Queue()
         # A single pool is shared by all subscriber and transformer threads.
-        with ConnectionPool(database_url, min_size=1, max_size=max(4, subscribers + workers), timeout=5) as pool:
+        with ConnectionPool(database_url, min_size=1, max_size=max(6, subscribers + workers + 2), timeout=5) as pool:
             store, transformer = Database(pool), EventTransformer()
+            s02_store = FactoryStore(pool)
             for index in range(workers):
                 Thread(target=Worker(queue, store, transformer).run, name=f"transformer-{index + 1}", daemon=True).start()
             threads = []
             clients = []
+            s02_sub = None
+            s02_thread = None
             try:
                 for index in range(subscribers):
                     subscriber = Subscriber(host, port, queue, store, transformer, index + 1, subscribers)
@@ -55,8 +60,14 @@ class IngestionApplication:
                     thread = Thread(target=subscriber.run, name=f"subscriber-{index + 1}", daemon=True)
                     thread.start()
                     threads.append(thread)
+
+                s02_sub = FactorySubscriber(host, port, s02_store)
+                s02_thread = Thread(target=s02_sub.run, name="s02-subscriber", daemon=True)
+                s02_thread.start()
+
                 for thread in threads:
                     thread.join()
+                s02_thread.join()
             finally:
                 # Stop MQTT callbacks before the shared pool context closes.
                 for client in clients:
@@ -64,6 +75,13 @@ class IngestionApplication:
                         client.disconnect()
                     except Exception as exc:
                         logging.warning("Subscriber disconnect failed: %s", type(exc).__name__)
+                if s02_sub is not None:
+                    try:
+                        s02_sub.client.disconnect()
+                    except Exception as exc:
+                        logging.warning("S02 subscriber disconnect failed: %s", type(exc).__name__)
                 deadline = monotonic() + 2
                 for thread in threads:
                     thread.join(timeout=max(0, deadline - monotonic()))
+                if s02_thread is not None:
+                    s02_thread.join(timeout=1)

@@ -1,3 +1,21 @@
 student_id: "6704860007"
-entries: []
-no_individual_use_reason: "Initial repository scaffold created in PR #1 for CI schema validation; replaced by student 6704860007 in their assigned workstream PR."
+entries:
+  - id: "AI-W2-01"
+    date_utc: "2026-12-09T08:15:00Z"
+    task_ref: "US-06 / AC-12 / AC-14 / F-02"
+    tool: "Browser WebChat"
+    model: "LLM assistant"
+    purpose: "Design separate raw and processed PostgreSQL boundaries for F-02 while rejecting malformed S02-X21 payloads prior to raw storage"
+    prompt_excerpt: "Given S02-X21 and S02-X24, how should ingestion separate raw persistence from processed SQL writes so malformed events store 0 rows while a single SQL write fault leaves 1 raw row and 0 SQL rows?"
+    response_excerpt: "Validate schema and numeric types before inserting into factory_raw_events; commit factory_raw_events first, then execute factory_telemetry_events insert in a second transaction with ON CONFLICT DO NOTHING."
+    decision: "adapted"
+    reason: "Added explicit Python bool exclusion (type(value) not in (int, float)) because isinstance(True, int) is True, and added replay_raw_event for explicit operator recovery."
+    output_used: "Two-phase transaction pattern in ingestion/factory_store.py and strict type validator in ingestion/factory_validator.py."
+    verification_method: "Executed python tools/project.py check running tests/test_s02_w2_ingestion.py for S02-X21, S02-X23, S02-X24, S02-X25 and boolean edge cases."
+    verification_result: "Malformed S02-X21 and boolean numeric inputs wrote 0 raw and 0 SQL rows; F-02 left 1 raw and 0 SQL rows for s02-failure-02 while s02-failure-02-fresh wrote 1 raw and 1 SQL row."
+    evidence_refs:
+      - "database/factory_s02.sql"
+      - "ingestion/factory_validator.py"
+      - "ingestion/factory_store.py"
+      - "tests/test_s02_w2_ingestion.py"
+    limitations: "Two separate transactions mean a crash immediately after raw commit leaves a missed processed row until explicit replay_raw_event is run."
