@@ -6,3 +6,38 @@
 /* Personal access exercise */
 .personal-controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.personal-controls>div{display:flex;flex:1;min-width:240px;flex-direction:column;gap:6px}.personal-controls input,.personal-controls select{width:100%}.personal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#personal-help{overflow-wrap:anywhere}#personal-error{color:#ad2021}#personal-error:empty,#personal-status:empty{display:none}#personal-access pre{max-width:none;margin-bottom:0}#personal-access :focus-visible{outline:3px solid #755497;outline-offset:3px}@media(max-width:500px){.personal-controls>div{min-width:0;flex-basis:100%}}
 #actuator-error{color:#ad2021}#actuator-error:empty{display:none}#actuator-table caption{text-align:left;padding:12px;font-weight:600}#actuator-table th[scope="row"]{background:transparent}#actuator-table [data-field="message"]{margin:8px 0 0}#actuator-table [data-field="message"]:empty{display:none}.actuator-fresh{color:#286b49}.actuator-uncertain{color:#665c3b}.actuator-buttons{min-width:130px}.actuator-buttons button{min-width:44px;min-height:44px;margin-bottom:4px}#actuators :focus-visible{outline:3px solid #755497;outline-offset:3px}
+
+/* Scenario S02 Factory Management (390 px smartphone responsive) */
+.s02-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.s02-toolbar>div{display:flex;flex-direction:column;gap:4px;flex:1;min-width:160px}
+.s02-toolbar input,.s02-toolbar select,.s02-toolbar button{min-height:44px}
+.s02-card{display:flex;flex-direction:column;gap:10px}
+.s02-card.s02-fault{border:2px solid #ad2021;background:#fffafa}
+.s02-card.s02-stale{border:2px solid #a96713;background:#fffcf5}
+.s02-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.s02-card-head h3{margin:0}
+.s02-pill{font-size:.8rem;font-weight:700;padding:4px 8px;border-radius:999px}
+.pill-ok{background:#e7f6ed;color:#286b49}
+.pill-danger{background:#fceeee;color:#ad2021}
+.s02-alert{padding:10px 12px;border-radius:6px;font-weight:700;margin:4px 0}
+.s02-alert:empty{display:none}
+.alert-fault{background:#fceeee;color:#ad2021;border-left:4px solid #ad2021}
+.alert-stale{background:#fff4e5;color:#7c4a03;border-left:4px solid #a96713}
+.s02-metrics{display:grid;grid-template-columns:1fr;gap:6px;margin:0;font-size:.9rem}
+.s02-metrics div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #eee;padding-bottom:4px;flex-wrap:wrap}
+.s02-metrics dt{font-weight:600;color:#555461}
+.s02-metrics dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.s02-eid{overflow-wrap:anywhere;word-break:break-all}
+.s02-report{font-size:.85rem;background:#f4f7fb;padding:8px;border-radius:6px;margin:0}
+.s02-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.s02-actions button{min-height:44px;font-size:.88rem;padding:8px 6px}
+@media(max-width:420px){
+  header{flex-wrap:wrap;padding:10px 12px}
+  header form{width:100%}
+  header input{flex:1;width:auto}
+  nav{flex-wrap:wrap}
+  main{padding:12px}
+  .s02-grid{grid-template-columns:1fr}
+  .s02-toolbar>div,.s02-toolbar button{flex-basis:100%;width:100%}
+  .s02-actions{grid-template-columns:1fr 1fr}
+}
