@@ -1,3 +1,20 @@
 student_id: "6704860008"
-entries: []
-no_individual_use_reason: "Initial repository scaffold created in PR #1 for CI schema validation; replaced by student 6704860008 in their assigned workstream PR."
+entries:
+  - id: "AI-W3-01"
+    date_utc: "2026-12-10T03:30:00Z"
+    task_ref: "US-02 / US-03 / US-04 / F-03"
+    tool: "Browser WebChat"
+    model: "LLM assistant"
+    purpose: "Verify exact threshold inequalities and input-versus-effect SQL column separation for S02-G01..S02-G05"
+    prompt_excerpt: "Check boundary conditions for S02-G01 (80 deg C), S02-G02 (10 mm/s), S02-G03 (fault vs normal), S02-G04 (99 vs 100 items), and S02-G05 (retaining M-01 on subsequent stale-link events)."
+    response_excerpt: "Use strict > 80.0 for heat, strict > 10.0 for vibration, == 'fault' for alarm, >= target_count (100) for conveyor stop, and store maintenance_id in a separate unique table so later stale events without maintenance_id never overwrite M-01."
+    decision: "adopted"
+    reason: "Matched SCENARIO.md boundary specifications (idle at 80 deg C and 10 mm/s, continues at 99 items, stops at 100 items) and preserved input_numeric separately from effect_numeric."
+    output_used: "Threshold inequalities in ingestion/factory_rules.py and LEFT JOIN aggregation query in database/queries_s02.sql."
+    verification_method: "Ran python tools/project.py check executing tests/test_s02_w3_rules_sql.py across all 5 rules, all 5 adjacent boundaries, M-01 retention, and F-03 invalid numeric rejection."
+    verification_result: "All 6 W3 test methods passed: 85->82 deg C (80 idle), 12->60 rpm (10 idle), fault->alarm on (normal idle), 100->0 items/min (99 running), M-01 retained, and F-03 rejected with 0 rows."
+    evidence_refs:
+      - "ingestion/factory_rules.py"
+      - "database/queries_s02.sql"
+      - "tests/test_s02_w3_rules_sql.py"
+    limitations: "Rules evaluate single-event snapshots rather than sliding time-window averages."
