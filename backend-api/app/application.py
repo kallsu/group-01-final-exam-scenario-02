@@ -19,13 +19,18 @@ from app.routes.actuator_routes import ActuatorRoutes
 from app.data.personal_access_repository import PersonalAccessRepository
 from app.services.personal_access_service import PersonalAccessService
 from app.routes.personal_access_routes import PersonalAccessRoutes, ProtectedAccessBoundary, protected_path
+from app.data.factory_repository import FactoryRepository
+from app.data.factory_mqtt import FactoryMqtt
+from app.services.factory_service import FactoryDomainError, FactoryService
+from app.routes.factory_routes import FactoryRoutes
 
 
 class Application:
     """Compose the API and translate errors into safe HTTP responses."""
     def __init__(self, repository=None, registration_repository=None, registration_service=None,
                  actuator_transport=None, actuator_service=None,
-                 personal_repository=None, personal_service=None):
+                 personal_repository=None, personal_service=None,
+                 factory_repository=None, factory_transport=None, factory_service=None):
         logging.basicConfig(level=logging.INFO)
         self.service = TelemetryService(repository if repository is not None else TelemetryRepository())
         self.routes = TelemetryRoutes(self.service)
@@ -39,11 +44,17 @@ class Application:
         self.personal_service = personal_service or PersonalAccessService(
             personal_repository if personal_repository is not None else PersonalAccessRepository())
         self._upgrade_personal_schema = repository is None or personal_repository is not None or personal_service is not None
+        self.factory_service = factory_service or FactoryService(
+            factory_repository if factory_repository is not None else FactoryRepository(),
+            factory_transport if factory_transport is not None else FactoryMqtt())
+        self._upgrade_factory_schema = repository is None or factory_repository is not None
+        self._start_factory_mqtt = repository is None or factory_transport is not None or factory_service is not None
         self.app = FastAPI(title="IoT Telemetry API", openapi_url="/api/openapi.json", docs_url="/api/doc", redoc_url=None, swagger_ui_oauth2_redirect_url=None, lifespan=self.lifespan)
         self.app.include_router(self.routes.router)
         self.app.include_router(RegistrationRoutes(self.registration_service).router)
         self.app.include_router(ActuatorRoutes(self.actuator_service).router)
         self.app.include_router(PersonalAccessRoutes(self.personal_service).router)
+        self.app.include_router(FactoryRoutes(self.factory_service).router)
         self.app.add_middleware(ProtectedAccessBoundary, service=self.personal_service)
         self.app.openapi = self.openapi
         # Register instance methods as exception handlers at the composition root.
@@ -51,6 +62,7 @@ class Application:
         self.app.add_exception_handler(ValueError, self.invalid_value)
         self.app.add_exception_handler(psycopg.Error, self.database_error)
         self.app.add_exception_handler(RegistrationError, self.registration_error)
+        self.app.add_exception_handler(FactoryDomainError, self.factory_error)
 
     @asynccontextmanager
     async def lifespan(self, app):
@@ -65,15 +77,24 @@ class Application:
                     time.sleep(0.25 * (attempt + 1))
         if self._upgrade_personal_schema:
             self.personal_service.repository.ensure_schema()
+        if self._upgrade_factory_schema:
+            self.factory_service.repository.ensure_schema()
         if self._start_mqtt:
             self.actuator_service.start()
+        if self._start_factory_mqtt:
+            self.factory_service.start()
         try:
             yield
         finally:
+            if self._start_factory_mqtt:
+                self.factory_service.stop()
             if self._start_mqtt:
                 self.actuator_service.stop()
 
     async def registration_error(self, request, exc):
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+
+    async def factory_error(self, request, exc):
         return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
 
     def openapi(self):
