@@ -1,0 +1,18 @@
+# Assessed Scenario S02 external MQTT transport overlay (test.mosquitto.org:1883).
+# Usage: set a fresh random S02_RUN_ID and start with -f compose.yaml -f compose.s02.yaml
+services:
+  gateway:
+    environment:
+      S02_MQTT_HOST: test.mosquitto.org
+      S02_MQTT_PORT: "1883"
+      S02_RUN_ID: ${S02_RUN_ID:?Set a fresh synthetic S02_RUN_ID}
+  ingestion:
+    environment:
+      S02_MQTT_HOST: test.mosquitto.org
+      S02_MQTT_PORT: "1883"
+      S02_RUN_ID: ${S02_RUN_ID:?Set a fresh synthetic S02_RUN_ID}
+  backend:
+    environment:
+      S02_MQTT_HOST: test.mosquitto.org
+      S02_MQTT_PORT: "1883"
+      S02_RUN_ID: ${S02_RUN_ID:?Set a fresh synthetic S02_RUN_ID}

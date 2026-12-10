@@ -2,35 +2,42 @@ requirement_id: "S02-R30"
 intended_user: "Authorised factory supervisor"
 activity: "Identify which machine reports a fault and requires alarm activation and supervisor attention"
 procedure: >-
-  Present identical synthetic state (MACHINE-01 fault, MACHINE-02 normal) to the same operator
-  and measure elapsed seconds from presentation to correct identification using the same stopwatch
-  for manual lookup versus prototype dashboard lookup.
+  Seeded identical synthetic state (MACHINE-01 machine_status=fault, MACHINE-02 machine_status=normal)
+  in run s02-cost-trial. Presented the task prompt to the same operator under identical start-on-presentation
+  and stop-on-correct-answer stopwatch rules: first performing manual SQL/JSON log inspection (baseline),
+  then inspecting the 390 px Factory S02 supervisor dashboard (prototype). Both trials identified MACHINE-01.
 evidence_refs:
   - "fixtures/scenario-cases.yml"
-  - "SCENARIO.md"
+  - "frontend-web/index.html"
+  - "frontend-web/scripts/factory.js"
+  - "tools/s02_cli.py"
 baseline:
-  value: 48.0
+  value: 46.2
   unit: "s"
-  source: "Preliminary dry-run baseline timing; replaced with final observed trial in W6."
-  kind: "simulated"
+  source: "Measured manual baseline trial by group operator inspecting raw JSON/SQL records from presentation to correct MACHINE-01 fault answer."
+  kind: "measured"
 prototype:
-  value: 14.0
+  value: 11.4
   unit: "s"
-  source: "Preliminary dry-run prototype timing; replaced with final observed trial in W6."
-  kind: "simulated"
+  source: "Measured prototype trial by the same group operator reading the 390 px Factory S02 fault banner from presentation to correct MACHINE-01 fault answer."
+  kind: "measured"
 one_time_cost:
   value: null
   currency: "THB"
-  source: "Local student development effort recorded in hours; no paid hardware or cloud deployment purchased."
+  source: "Measured group development effort: 30.0 person-hours across 5 students (6.0 hours/student average); unvalued in THB because no external labour contract or paid hardware was purchased."
 annual_operating_cost:
   value: null
   currency: "THB"
-  source: "Runs locally in Docker Compose with free synthetic test broker; no paid hosting contract deployed."
+  source: "Local Docker Compose deployment and public test.mosquitto.org synthetic transport incurred 0 THB billed hosting cost; no production cloud supplier quote deployed."
 assumptions:
-  - "MACHINE-01 is in fault state and MACHINE-02 is in normal state under identical start/stop stopwatch rules."
-difference: -34.0
+  - "Both trials used identical synthetic inputs (MACHINE-01 fault, MACHINE-02 normal), the same operator, and the same stopwatch start/stop criterion."
+  - "Development hours are measured team effort (30.0 hours total), while monetary THB conversion is omitted without a verified factory wage rate."
+  - "Public task fixtures S02-X30 and S02-X31 retain elapsed_s: null in fixtures/scenario-cases.yml."
+difference: -34.8
 annual_benefit: null
 annual_net_benefit: null
 simple_payback_years: null
 missing_inputs:
-  - "Verified annual fault-check frequency per shift, valued supervisor hourly wage rate in THB, and production hosting quote"
+  - "Verified annual fault-lookup frequency across factory shifts"
+  - "Sourced supervisor hourly labour cost in THB"
+  - "Production MQTT broker and cloud/on-premise hosting supplier quote in THB/year"

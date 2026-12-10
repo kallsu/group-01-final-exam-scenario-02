@@ -79,3 +79,65 @@ Document the prototype injection, raw and processed lookups, 390 px browser view
 - [GitHub Actions guide](GITHUB-ACTIONS.md), [PR workflow](.github/workflows/check-project.yml) and [merge workflow](.github/workflows/build-submission.yml)
 - [Device dependencies](requirements.txt), [API dependencies](backend-api/requirements.txt), [ingestion dependencies](ingestion/requirements.txt), [CI dependencies](requirements-ci.txt) and [baseline tests](tests/)
 - [Student validation](tools/validate.py) and [build, runtime and ZIP command](tools/project.py). The merge generates `evidence/run.yml`, `evidence/runtime.yml` and `evidence/tests.yml`.
+
+## Scenario S02 Factory Management interfaces and verification
+
+### 1. Assessed external MQTT clean start (`test.mosquitto.org:1883`)
+
+Generate a fresh unpredictable `S02_RUN_ID`, start the stack with `compose.s02.yaml`, and open an independent observer (`s02-{run_id}-observer`):
+
+```sh
+export S02_RUN_ID="run$(python -c 'import uuid; print(uuid.uuid4().hex[:12])')"
+docker compose -p s02-clean -f compose.yaml -f compose.s02.yaml up --build --wait
+python tools/s02_cli.py --external observe --run-id "$S02_RUN_ID"
+```
+
+### 2. Simulator injection (`interfaces.simulator_injection`)
+
+Inject any case from `fixtures/scenario-cases.yml` (preserving `event_id` and `device_id`, or `--fresh-id` for reruns):
+
+```sh
+python tools/s02_cli.py --external inject --case S02-C20 --run-id "$S02_RUN_ID"
+```
+
+### 3. Read-only raw and processed SQL lookups (`interfaces.raw_inspection` and `interfaces.sql_inspection`)
+
+```sh
+docker compose -p s02-clean exec -T postgres psql -U telemetry -d telemetry -v event_id="s02-trace-01" -v run_id="$S02_RUN_ID" -f /dev/stdin < database/queries_s02.sql
+```
+
+Or query directly:
+
+```sql
+SELECT event_id, run_id, device_id, observed_at, raw_payload FROM factory_raw_events WHERE event_id = 's02-trace-01';
+SELECT event_id, device_id, sensor_field, input_numeric, input_unit, processed_value, processed_unit, status, reported_state, simulated_effect, observed_at FROM factory_telemetry_events WHERE event_id = 's02-trace-01';
+```
+
+### 4. Smartphone 390 px dashboard and JSON data endpoint (`interfaces.dashboard_page` and `interfaces.dashboard_data`)
+
+- Browser page: `http://127.0.0.1:18080/#factory-s02` (verify in DevTools responsive mode at `390 x 844 px`).
+- JSON data endpoints:
+  - `GET http://127.0.0.1:18000/api/v1/s02/events/s02-trace-01`
+  - `GET http://127.0.0.1:18000/api/v1/s02/machines?run_id=<S02_RUN_ID>`
+
+### 5. Authorised command and correlated state transport (`interfaces.command_transport` and `interfaces.state_transport`)
+
+- Command topic: `128-354/s02/{run_id}/command/{device_id}` (QoS 1, UTF-8 JSON, `operator` role required; `viewer` is denied with HTTP 403 before publish; `stale` link is denied with HTTP 409 before publish).
+- Reported state topic: `128-354/s02/{run_id}/state/{device_id}` containing `command_event_id`, `reported_state`, `simulated_effect`, `effect_value`, and `effect_unit` (publish timeout 2 s; UI refresh 3 s).
+
+```sh
+python tools/s02_cli.py command --run-id "$S02_RUN_ID" --device MACHINE-01 --command "start fan" --role operator --event-id s02-command-01
+python tools/s02_cli.py command --run-id "$S02_RUN_ID" --device MACHINE-01 --command "start fan" --role viewer
+```
+
+### 6. Scoped reset and failure recovery (`interfaces.reset` and `F-01` to `F-04`)
+
+```sh
+# Scoped reset clears ONLY the specified run_id, restores fault flags, and seeds MACHINE-01 & MACHINE-02
+python tools/s02_cli.py reset --run-id "$S02_RUN_ID"
+
+# Explicit F-02 raw-to-SQL replay and F-04 SQL read-outage toggle
+python tools/s02_cli.py replay --project s02-clean --event-id s02-failure-02
+python tools/s02_cli.py fault --fault sql_read_outage --enable --run-id "$S02_RUN_ID"
+python tools/s02_cli.py fault --fault sql_read_outage --disable --run-id "$S02_RUN_ID"
+```
