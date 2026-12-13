@@ -33,6 +33,7 @@ assumptions:
   - "Both trials used identical synthetic inputs (MACHINE-01 fault, MACHINE-02 normal), the same operator, and the same stopwatch start/stop criterion."
   - "Development hours are measured team effort (30.0 hours total), while monetary THB conversion is omitted without a verified factory wage rate."
   - "Public task fixtures S02-X30 and S02-X31 retain elapsed_s: null in fixtures/scenario-cases.yml."
+  - "Calculation arithmetic, unit parity, null-projection rules, and public fixture elapsed_s nullity were peer-reviewed and verified by group member 6704860006 (Thetth) during PR #10 and final CI validation."
 difference: -34.8
 annual_benefit: null
 annual_net_benefit: null
