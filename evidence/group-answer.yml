@@ -7,7 +7,7 @@ architecture: >-
   with distinct s02-{run_id}-{role} client IDs while preserving the Lesson 11 baseline path.
 requirements:
   - id: "US-01"
-    implementation: "S02 MQTT telemetry traces to raw and processed SQL and renders on a 390 px responsive dashboard; configured for test.mosquitto.org:1883 via compose.s02.yaml and verified across two clean S02-C20 runs (run75e0e2567ce1 and run9429330e4da7)."
+    implementation: "Trace S02-C20 / S02-R20 / S02-X20 (AC-01): S02 MQTT telemetry on test.mosquitto.org:1883 (compose.s02.yaml) traces through independent observer, raw factory_raw_events, processed factory_telemetry_events, and renders identically on the 390 px responsive dashboard; verified across two clean S02-C20 runs (run75e0e2567ce1 and run9429330e4da7)."
     evidence_refs:
       - "SCENARIO.md"
       - "fixtures/scenario-cases.yml"
@@ -20,32 +20,36 @@ requirements:
       - "tools/s02_cli.py"
       - "tests/test_s02_w5_w6_e2e.py"
   - id: "US-02"
-    implementation: "Simulated cooling fan (85 to 82 deg C above 80 deg C) and machine speed control (100 to 60 rpm above 10 mm/s) for manual commands and automatic rules."
+    implementation: "Trace S02-C01/C02/C05/C06 · S02-R01/R02/R05/R06 · S02-X01/X02/X05/X06 (AC-02..AC-05): Simulated cooling fan (85 to 82 deg C above 80 deg C; idle at exact 80 deg C) and machine speed control (100 to 60 rpm above 10 mm/s; idle at exact 10 mm/s) for both manual commands (S02-B01, S02-B02) and automatic rules (S02-G01, S02-G02), recording typed input separately from reported state and effect."
     evidence_refs:
       - "configurations/factory_registry.py"
       - "devices/factory_machine.py"
       - "gateway/factory_gateway.py"
       - "ingestion/factory_rules.py"
       - "database/queries_s02.sql"
+      - "tests/test_s02_w1_devices.py"
       - "tests/test_s02_w3_rules_sql.py"
   - id: "US-03"
-    implementation: "Manual and automatic fault alarm activation on machine_status fault and conveyor stop at target 100 items."
+    implementation: "Trace S02-C03/C04/C07/C08 · S02-R03/R04/R07/R08 · S02-X03/X04/X07/X08 (AC-06..AC-09): Manual and automatic fault alarm activation on machine_status fault (S02-B03, S02-G03; distinct normal handling) and conveyor stop at target 100 items reducing throughput to 0 items/min (S02-B04, S02-G04; batch continues at 99 items)."
     evidence_refs:
       - "configurations/factory_registry.py"
       - "devices/factory_machine.py"
       - "ingestion/factory_rules.py"
       - "database/queries_s02.sql"
+      - "frontend-web/scripts/factory.js"
       - "tests/test_s02_w3_rules_sql.py"
   - id: "US-04"
-    implementation: "Retains synthetic maintenance IDs such as M-01 across stale-link observations, alerts supervisor, and denies stale-link remote control."
+    implementation: "Trace S02-C09 · S02-R09 · S02-X09 (AC-10, S02-G05): Retains synthetic maintenance ID M-01 in factory_maintenance_records across subsequent stale-link observations, displays stale-link alert on the 390 px dashboard, and denies remote control on the backend with HTTP 409 stale_link_denied before MQTT publish."
     evidence_refs:
       - "devices/factory_machine.py"
       - "fixtures/scenario-cases.yml"
       - "ingestion/factory_rules.py"
       - "database/queries_s02.sql"
+      - "backend-api/app/services/factory_service.py"
       - "tests/test_s02_w3_rules_sql.py"
+      - "tests/test_s02_w4_api_ui.py"
   - id: "US-05"
-    implementation: "Authorised operator commands publish over MQTT and receive a separate state report citing command_event_id; viewer role is denied before publish."
+    implementation: "Trace S02-C22 · S02-R22 · S02-X22 (AC-11): Authorised operator commands publish over MQTT (128-354/s02/{run_id}/command/{device_id}) and receive a separate state report (128-354/s02/{run_id}/state/{device_id}) citing command_event_id and simulated effect; viewer role is denied with HTTP 403 before any MQTT command is published, producing zero actuator effect."
     evidence_refs:
       - "devices/factory_machine.py"
       - "gateway/factory_gateway.py"
@@ -56,15 +60,19 @@ requirements:
       - "frontend-web/scripts/factory.js"
       - "tests/test_s02_w4_api_ui.py"
   - id: "US-06"
-    implementation: "Rejects malformed and invalid-type telemetry before raw/SQL persistence and supports F-01..F-04 diagnosis, recovery, and scoped reset."
+    implementation: "Trace S02-C21/C23..C26 · S02-R21/R23..R26 · S02-X21/X23..X26 (AC-12..AC-16, F-01..F-04): Rejects malformed (S02-X21) and invalid numeric (S02-X25) payloads before raw or SQL persistence, deduplicates F-01, isolates F-02 raw-only writes with explicit CLI replay, returns safe HTTP 503 during F-04 read outages, and supports run-scoped reset via tools/s02_cli.py."
     evidence_refs:
       - "fixtures/scenario-cases.yml"
       - "SCENARIO.md"
+      - "evidence/debugging.yml"
+      - "ingestion/factory_validator.py"
+      - "ingestion/factory_store.py"
       - "compose.s02.yaml"
       - "tools/s02_cli.py"
+      - "tests/test_s02_w2_ingestion.py"
       - "tests/test_s02_w5_w6_e2e.py"
   - id: "US-07"
-    implementation: "Comparable stopwatch procedure for manual baseline versus S02 prototype fault identification on MACHINE-01 and MACHINE-02."
+    implementation: "Trace S02-C30 · S02-R30 · S02-X30 / S02-X31 (AC-17): Comparable stopwatch trials by the same operator on identical MACHINE-01 fault / MACHINE-02 normal state measuring manual baseline versus 390 px prototype lookup seconds, with signed prototype-minus-baseline difference and sourced costs in evidence/cost-benefit.yml while keeping public fixtures elapsed_s null."
     evidence_refs:
       - "fixtures/scenario-cases.yml"
       - "SCENARIO.md"
@@ -84,11 +92,20 @@ startup_refs:
   - "compose.s02.yaml"
   - "tools/s02_cli.py"
 responsible_data_handling: >-
-  Uses strictly synthetic machine IDs (MACHINE-01, MACHINE-02), synthetic maintenance IDs (M-01),
-  and random alphanumeric run IDs. Collects no worker names, personal identifiers, or biometrics
-  in compliance with PDPA data-minimisation principles. Enforces operator versus viewer permissions
-  on the backend server, excludes secrets from Git, MQTT payloads, and logs, supports run-scoped
-  deletion via reset, and returns safe HTTP error envelopes without internal stack traces.
+  What we collect: strictly synthetic machine telemetry (MACHINE-01, MACHINE-02), synthetic
+  maintenance IDs (M-01), command/state correlation IDs, and random run IDs; zero worker names,
+  employee IDs, contact details, or biometrics are collected. Who has access: viewer role has
+  read-only dashboard/API access; operator/supervisor role is enforced server-side for remote
+  commands, fault toggles, and resets; PostgreSQL is isolated inside the Docker network with no
+  host port exposed. Retention and deletion: synthetic records are retained only in the disposable
+  local PostgreSQL volume for the duration of a test run and deleted on demand via scoped reset
+  (POST /api/v1/s02/reset by run_id) or erased completely via docker compose down --volumes.
+  PDPA rights: data minimisation avoids processing personal data in S02, and any future production
+  extension with real staff accounts must uphold Thailand PDPA data-subject rights (access,
+  rectification, erasure, objection, and consent withdrawal) with authenticated least-privilege RBAC.
+  Simulated scope: all machines, maintenance tickets, X-S02-Role headers, and test.mosquitto.org
+  payloads are simulated teaching controls disconnected from physical equipment, with secrets
+  excluded from Git, MQTT, and logs and safe HTTP error envelopes returned without stack traces.
 limitations: >-
   Simulated factory physics use deterministic step effects (85 to 82 deg C, 100 to 60 rpm, 0 items/min)
   rather than continuous thermal/mechanical differential equations, and test.mosquitto.org is an
