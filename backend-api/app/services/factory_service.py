@@ -113,7 +113,7 @@ class FactoryService:
     def reset_run(self, payload: object, header_role: str | None = None) -> dict:
         if not isinstance(payload, dict):
             raise FactoryDomainError(400, "invalid_request", "Expected a JSON reset object.")
-        effective_role = header_role if header_role is not None else payload.get("role", "operator")
+        effective_role = header_role if header_role is not None else payload.get("role")
         self._require_operator(effective_role if isinstance(effective_role, str) else "viewer")
         try:
             run_id = validate_run_id(payload.get("run_id", "synthetic-run-01"))
@@ -128,7 +128,7 @@ class FactoryService:
     def set_fault(self, payload: object, header_role: str | None = None) -> dict:
         if not isinstance(payload, dict):
             raise FactoryDomainError(400, "invalid_request", "Expected a JSON fault object.")
-        effective_role = header_role if header_role is not None else payload.get("role", "operator")
+        effective_role = header_role if header_role is not None else payload.get("role")
         self._require_operator(effective_role if isinstance(effective_role, str) else "viewer")
         fault = payload.get("fault")
         enabled = bool(payload.get("enabled", False))

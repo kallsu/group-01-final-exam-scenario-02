@@ -77,6 +77,24 @@ class FactoryW1Tests(unittest.TestCase):
                 "role": "viewer",
             })
 
+        with self.assertRaises(PermissionError):
+            self.sim.apply_command({
+                "event_id": "cmd-missing-role",
+                "run_id": "run-dup",
+                "device_id": "MACHINE-01",
+                "command": "start fan",
+            })
+
+        with self.assertRaises(ValueError):
+            self.sim.observe_telemetry({
+                "event_id": "s02-nan-01",
+                "run_id": "run-dup",
+                "device_id": "MACHINE-01",
+                "sensor_field": "machine_temperature",
+                "value": float("nan"),
+                "unit": "deg C",
+            })
+
         self.sim.observe_telemetry({
             "event_id": "s02-stale-01",
             "run_id": "run-dup",

@@ -153,6 +153,19 @@ class FactoryW4Tests(unittest.TestCase):
         self.assertEqual(post.status_code, 200)
         self.assertEqual(post.json()["event_id"], "s02-trace-01")
 
+    def test_reset_and_faults_fail_closed_for_viewer_and_missing_role(self):
+        for path, body in (
+            ("/api/v1/s02/reset", {"run_id": "run-w4"}),
+            ("/api/v1/s02/faults", {"fault": "sql_read_outage", "enabled": True}),
+        ):
+            missing = self.client.post(path, json=body)
+            self.assertEqual(missing.status_code, 403)
+            self.assertEqual(missing.json()["error"]["code"], "forbidden_role")
+
+            viewer = self.client.post(path, headers={"X-S02-Role": "viewer"}, json=body)
+            self.assertEqual(viewer.status_code, 403)
+            self.assertEqual(viewer.json()["error"]["code"], "forbidden_role")
+
     def test_390px_responsive_markup_and_css_present(self):
         html = (Path(__file__).resolve().parents[1] / "frontend-web/index.html").read_text(encoding="utf-8")
         css = (Path(__file__).resolve().parents[1] / "frontend-web/assets/styles/main.css").read_text(encoding="utf-8")

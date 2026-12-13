@@ -9,7 +9,7 @@ const machinesGrid = document.querySelector('#s02-machines');
 const eventsBody = document.querySelector('#s02-events-rows');
 
 async function s02Fetch(path, options = {}) {
-  const headers = {'X-S02-Role': roleSelect?.value || 'operator', ...(options.headers || {})};
+  const headers = {'X-S02-Role': roleSelect?.value || 'viewer', ...(options.headers || {})};
   const response = await fetch(`/api/v1/s02${path}`, {
     ...options,
     headers,
@@ -86,13 +86,14 @@ function renderEvents(items) {
 
 async function refreshFactory() {
   if (!machinesGrid) return;
-  const query = runInput?.value.trim() ? `?run_id=${encodeURIComponent(runInput.value.trim())}` : '';
+  const requestedRun = runInput?.value.trim() || '';
+  const machineQuery = requestedRun ? `?run_id=${encodeURIComponent(requestedRun)}` : '';
   try {
-    const [machineData, eventData] = await Promise.all([
-      s02Fetch(`/machines${query}`),
-      s02Fetch(`/events${query}`),
-    ]);
-    if (runInput && !runInput.value.trim() && machineData.run_id) {
+    const machineData = await s02Fetch(`/machines${machineQuery}`);
+    const activeRun = requestedRun || machineData.run_id || '';
+    const eventQuery = activeRun ? `?run_id=${encodeURIComponent(activeRun)}` : '';
+    const eventData = await s02Fetch(`/events${eventQuery}`);
+    if (runInput && !requestedRun && machineData.run_id) {
       runInput.placeholder = `Active: ${machineData.run_id}`;
     }
     errorBanner.textContent = '';

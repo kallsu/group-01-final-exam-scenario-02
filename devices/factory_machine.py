@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import math
 from threading import RLock
 from uuid import uuid4
 
@@ -14,6 +15,10 @@ from configurations.factory_registry import (
     validate_machine_id,
     validate_run_id,
 )
+
+
+def _is_finite_number(value: object) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
 
 
 @dataclass
@@ -104,11 +109,11 @@ class FactoryMachineSimulator:
             value = payload.get("value")
 
             if sensor_field == "machine_temperature":
-                if type(value) not in (int, float):
+                if not _is_finite_number(value):
                     raise ValueError("Invalid numeric machine_temperature")
                 state.temperature_deg_c = float(value)
             elif sensor_field == "vibration":
-                if type(value) not in (int, float):
+                if not _is_finite_number(value):
                     raise ValueError("Invalid numeric vibration")
                 state.vibration_mm_s = float(value)
             elif sensor_field == "machine_status":
@@ -121,7 +126,7 @@ class FactoryMachineSimulator:
                 state.production_count = value
             elif "temperature_deg_c" in payload:
                 val = payload["temperature_deg_c"]
-                if type(val) not in (int, float):
+                if not _is_finite_number(val):
                     raise ValueError("Invalid temperature_deg_c")
                 state.temperature_deg_c = float(val)
                 if state.temperature_deg_c > 80:
@@ -129,7 +134,7 @@ class FactoryMachineSimulator:
                     state.temperature_deg_c = 82.0
             elif "vibration_mm_s" in payload:
                 val = payload["vibration_mm_s"]
-                if type(val) not in (int, float):
+                if not _is_finite_number(val):
                     raise ValueError("Invalid vibration_mm_s")
                 state.vibration_mm_s = float(val)
                 if state.vibration_mm_s > 10:
@@ -178,7 +183,7 @@ class FactoryMachineSimulator:
         if not isinstance(command_name, str) or command_name not in COMMAND_SPECS:
             raise ValueError(f"Unsupported command: {command_name!r}")
 
-        role = payload.get("role", "operator")
+        role = payload.get("role", "viewer")
         if role not in AUTHORISED_CONTROL_ROLES:
             raise PermissionError(f"Role {role!r} is not permitted to issue remote commands")
 

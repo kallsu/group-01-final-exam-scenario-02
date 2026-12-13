@@ -45,6 +45,7 @@ def build_injection_payload(
     run_id: str = "synthetic-run-01",
     event_id: str | None = None,
     fresh_id: bool = False,
+    fresh_payload: bool = False,
 ) -> tuple[str, dict]:
     if fixture_file is not None:
         payload = json.loads(fixture_file.read_text(encoding="utf-8"))
@@ -55,6 +56,11 @@ def build_injection_payload(
         fixture = resolve_fixture(case_id)
         fid = fixture["id"]
         payload = dict(fixture["payload"])
+
+    if fresh_payload:
+        if isinstance(payload.get("fresh_payload"), dict):
+            payload = dict(payload["fresh_payload"])
+        payload.pop("write_fault", None)
 
     payload["run_id"] = run_id
     if event_id:
@@ -92,6 +98,7 @@ def cmd_inject(args) -> None:
         run_id=args.run_id,
         event_id=args.event_id,
         fresh_id=args.fresh_id,
+        fresh_payload=args.fresh_payload,
     )
     host = "test.mosquitto.org" if args.external else args.mqtt_host
     port = 1883 if args.external else args.mqtt_port
@@ -229,6 +236,7 @@ def main() -> None:
     p_inj.add_argument("--run-id", default="synthetic-run-01")
     p_inj.add_argument("--event-id", help="Override event_id (e.g. fresh UUID)")
     p_inj.add_argument("--fresh-id", action="store_true", help="Append fresh random suffix to fixture event_id")
+    p_inj.add_argument("--fresh-payload", action="store_true", help="Use nested fresh_payload (e.g. S02-C24 post-restore event) without write_fault")
     p_inj.set_defaults(func=cmd_inject)
 
     p_obs = sub.add_parser("observe", help="Run independent MQTT observer for 128-354/s02/{run_id}/#")
