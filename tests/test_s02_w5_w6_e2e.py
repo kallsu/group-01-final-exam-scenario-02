@@ -36,6 +36,14 @@ class FactoryW5W6Tests(unittest.TestCase):
         self.assertEqual(p1["device_id"], "MACHINE-01")
         self.assertEqual(p2["device_id"], "MACHINE-01")
 
+    def test_f02_fresh_payload_strips_write_fault(self):
+        fid, payload = build_injection_payload(case_id="S02-C24", run_id="run-f02", fresh_payload=True)
+        self.assertEqual(fid, "S02-X24")
+        self.assertEqual(payload["event_id"], "s02-failure-02-fresh")
+        self.assertEqual(payload["run_id"], "run-f02")
+        self.assertEqual(payload["device_id"], "MACHINE-01")
+        self.assertNotIn("write_fault", payload)
+
 
 if __name__ == "__main__":
     unittest.main()
